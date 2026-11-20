@@ -527,6 +527,11 @@ noncomputable instance instQuasiBanachLattice :
   toQuasiNormedVectorLattice := instQuasiNormedVectorLattice
   toCompleteSpace := instQuasiSeminormCompleteSpace
 
+/-- Real `Lᵖ` is uniformly complete for every positive exponent. -/
+theorem isUniformlyCompleteVectorLattice_of_pos :
+    IsUniformlyCompleteVectorLattice (Lp ℝ p μ) := by
+  infer_instance
+
 end MeasureTheory.Lp
 
 section Normed
