@@ -267,6 +267,18 @@ namespace MeasureTheory.Lp
 
 variable {E 𝕜 : Type*} [NormedAddCommGroup E] [Fact (0 < p)]
 
+/-- For `0 < p ≤ 1`, the `Lp` quasi-norm satisfies the `p`-triangle inequality. -/
+theorem norm_add_rpow_le (hp : p ≤ 1) (f g : Lp E p μ) :
+    ‖f + g‖ ^ p.toReal ≤ ‖f‖ ^ p.toReal + ‖g‖ ^ p.toReal := by
+  have h := inhmgELpNorm_add_le (f := (f : α → E)) (g := (g : α → E)) (p := p) (μ := μ)
+  simp only [inhmgELpNorm_eq_eLpNorm_pow hp (Fact.out : 0 < p).ne'] at h
+  rw [← eLpNorm_congr_ae (coeFn_add f g)] at h
+  have htop (x : Lp E p μ) : eLpNorm (x : α → E) p μ ^ p.toReal ≠ ∞ :=
+    ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg (Lp.eLpNorm_ne_top x)
+  have hreal := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨htop f, htop g⟩) h
+  simpa only [ENNReal.toReal_add (htop f) (htop g), ← ENNReal.toReal_rpow,
+    ← Lp.norm_def] using hreal
+
 private lemma one_le_toReal_LpAddConst :
     1 ≤ (ENNReal.LpAddConst p).toReal := by
   by_cases hp : p < 1
@@ -528,6 +540,7 @@ noncomputable instance instQuasiBanachLattice :
   toCompleteSpace := instQuasiSeminormCompleteSpace
 
 /-- Real `Lᵖ` is uniformly complete for every positive exponent. -/
+@[instance]
 theorem isUniformlyCompleteVectorLattice_of_pos :
     IsUniformlyCompleteVectorLattice (Lp ℝ p μ) := by
   infer_instance

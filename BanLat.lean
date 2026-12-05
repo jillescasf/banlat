@@ -71,11 +71,13 @@ import BanLat.Examples.Lp.Basic
 import BanLat.Examples.Lp.ChangeDensity
 import BanLat.Examples.Lp.Classification.Atomic
 import BanLat.Examples.Lp.Classification.Homogeneous
+import BanLat.Examples.Lp.Complex
 import BanLat.Examples.Lp.Convergence
 import BanLat.Examples.Lp.CountableChainCondition
 import BanLat.Examples.Lp.Counting
 import BanLat.Examples.Lp.DensityCharacter
 import BanLat.Examples.Lp.DunfordPettis
+import BanLat.Examples.Lp.FunctionalCalculus
 import BanLat.Examples.Lp.MeasureAlgebra.Indicators
 import BanLat.Examples.Lp.MeasureAlgebra.MeasureAlgebra
 import BanLat.Examples.Lp.MeasureAlgebra.MeasureAlgebraMap

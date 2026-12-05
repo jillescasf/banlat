@@ -12,6 +12,7 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.DominatedConvergence
 This file establishes the following results:
 * For `0 < p ≤ ∞`, convergence to `g` in the quasi-norm topology of `Lp E p μ`
   is equivalent to `‖f i - g‖ₚ → 0` and implies convergence in measure.
+* For `0 < p ≤ ∞`, convergence in quasi-norm implies convergence of quasi-norms.
 * For `0 < p < ∞`, if `f n x → f_lim x` almost everywhere and
   `‖f n x‖ ≤ g x` almost everywhere for every `n`, with `g : Lp ℝ p μ`,
   then `‖f n - f_lim‖ₚ → 0`.
@@ -51,6 +52,42 @@ theorem tendsto_quasiLp_toLp_iff_tendsto_eLpNorm
   exact (tendsto_quasiLp_iff_tendsto_eLpNorm f (hg.toLp g)).trans
     (Filter.tendsto_congr fun i ↦
       eLpNorm_congr_ae (EventuallyEq.rfl.sub hg.coeFn_toLp))
+
+/-! ### Continuity of the quasi-norm -/
+
+/-- For `0 < p ≤ 1`, differences of quasi-norm powers are controlled by differences in `Lp`. -/
+private lemma abs_norm_rpow_sub_norm_rpow_le (hp : p ≤ 1) (f g : Lp E p μ) :
+    |‖f‖ ^ p.toReal - ‖g‖ ^ p.toReal| ≤ ‖f - g‖ ^ p.toReal := by
+  apply abs_sub_le_iff.mpr
+  constructor
+  · exact sub_le_iff_le_add.mpr (by
+      simpa only [sub_add_cancel] using norm_add_rpow_le hp (f - g) g)
+  · exact sub_le_iff_le_add.mpr (by
+      simpa only [sub_add_cancel, IsQuasiSeminorm.norm_sub_rev g f] using
+        norm_add_rpow_le hp (g - f) f)
+
+/-- For `0 < p ≤ ∞`, convergence in the `Lp` quasi-norm implies convergence of quasi-norms. -/
+theorem tendsto_norm_of_tendsto_norm_sub
+    {ι : Type*} {l : Filter ι} {f : ι → Lp E p μ} {g : Lp E p μ}
+    (hfg : Tendsto (fun i ↦ ‖f i - g‖) l (nhds 0)) :
+    Tendsto (fun i ↦ ‖f i‖) l (nhds ‖g‖) := by
+  by_cases hp : p ≤ 1
+  · have hp_real : 0 < p.toReal := ENNReal.toReal_pos (Fact.out : 0 < p).ne'
+      (ne_top_of_le_ne_top ENNReal.one_ne_top hp)
+    have hzero : Tendsto (fun i ↦ ‖f i - g‖ ^ p.toReal) l (nhds 0) := by
+      simpa only [Function.comp_def, Real.zero_rpow hp_real.ne'] using
+        ((Real.continuous_rpow_const hp_real.le).tendsto 0).comp hfg
+    have hpow : Tendsto (fun i ↦ ‖f i‖ ^ p.toReal) l (nhds (‖g‖ ^ p.toReal)) :=
+      tendsto_iff_norm_sub_tendsto_zero.mpr (by
+        simpa only [Real.norm_eq_abs] using squeeze_zero (fun i ↦ abs_nonneg _)
+          (fun i ↦ abs_norm_rpow_sub_norm_rpow_le hp (f i) g) hzero)
+    have hroot_eq (x : Lp E p μ) : (‖x‖ ^ p.toReal) ^ p.toReal⁻¹ = ‖x‖ :=
+      Real.rpow_rpow_inv (IsQuasiSeminorm.norm_nonneg x) hp_real.ne'
+    simpa only [Function.comp_def, hroot_eq] using
+      ((Real.continuous_rpow_const (inv_nonneg.mpr hp_real.le)).tendsto
+        (‖g‖ ^ p.toReal)).comp hpow
+  · let : Fact (1 ≤ p) := ⟨le_of_not_ge hp⟩
+    exact (tendsto_iff_norm_sub_tendsto_zero.mpr hfg).norm
 
 /-! ### Convergence in measure for `0 < p ≤ ∞` -/
 
